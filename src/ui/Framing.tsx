@@ -4,9 +4,9 @@ import { SHOT_LABEL } from '../engine/framing';
 import { LAYOUT_TEMPLATES, STYLE_LABEL } from '../engine/layouts';
 import type { Accuracy, SpeakerSource } from '../engine/settings';
 import type { LayoutStyle, Mode, Shot, Speed, Transition } from '../engine/types';
-import { Card, Field, More, pct, Seg, Slider, Toggle } from './controls';
+import { Card, Field, More, pct, Seg, Slider, toast, Toggle, ViewHead } from './controls';
 import { InputPreview, type DrawMode } from './InputPreview';
-import { MODE_LABEL } from './Live';
+import { MODE_LABEL, SceneButton } from './Live';
 import { useEngine } from './useEngine';
 import { PtzCard } from './Tracking';
 import { AudioSpeaker } from './AudioSpeaker';
@@ -25,18 +25,20 @@ export function Framing() {
     const id = `s${Date.now().toString(36)}`;
     e.update((st) => { st.scenes.push({ id, name, framing: { ...st.framing } }); st.activeScene = id; });
   };
+  const remove = () => {
+    if (!active) return;
+    const before = { scenes: s.scenes.map((x) => ({ ...x, framing: { ...x.framing } })), activeScene: s.activeScene };
+    e.update((st) => { st.scenes = st.scenes.filter((x) => x.id !== active.id); st.activeScene = st.scenes[0]?.id ?? null; });
+    toast(`Szene „${active.name}“ gelöscht`, () => e.update((st) => { st.scenes = before.scenes; st.activeScene = before.activeScene; }));
+  };
   const overwrite = () => e.update((st) => { const sc = st.scenes.find((x) => x.id === st.activeScene); if (sc) sc.framing = { ...st.framing }; });
 
   return (
-    <div className="view">
-      <h1>Framing</h1>
-      <p className="lead">Wie die Kamera Personen rahmt. Jede Einstellung lässt sich als Szene speichern und über Crestron, Q-SYS oder die Fernbedienung abrufen.</p>
-      <div className="cols">
-        <Card title="Szene" action={<span className="muted">{active ? active.name : 'keine'}{e.sceneDirty ? ' · geändert' : ''}</span>}>
+    <div className="stack">
+      <ViewHead title="Szenen" lead="Wie die Kamera Personen rahmt. Jede Einstellung lässt sich als Szene speichern und über Crestron, Q-SYS oder die Fernbedienung abrufen." />
+      <Card title="Szene" action={e.sceneDirty && active ? <span className="chip warn">Geändert, nicht gespeichert</span> : undefined}>
           <div className="scenes">
-            {s.scenes.map((sc, i) => (
-              <button key={sc.id} className="scene" aria-pressed={sc.id === s.activeScene} onClick={() => e.recallScene(sc.id)}>{sc.name}<small>{i + 1} · {MODE_LABEL[sc.framing.mode]}</small></button>
-            ))}
+            {s.scenes.map((sc, i) => <SceneButton key={sc.id} sc={sc} index={i} active={sc.id === s.activeScene} onClick={() => e.recallScene(sc.id)} />)}
           </div>
           {active && (
             <Field label="Name">
@@ -46,9 +48,10 @@ export function Framing() {
           <div className="row">
             <button className="btn primary" disabled={!e.sceneDirty || !active} onClick={overwrite}><Save size={18} />Szene speichern</button>
             <button className="btn" onClick={saveNew}><Plus size={18} />Als neue Szene</button>
-            {active && <button className="btn ghost" onClick={() => e.update((st) => { st.scenes = st.scenes.filter((x) => x.id !== active.id); st.activeScene = st.scenes[0]?.id ?? null; })}><Trash2 size={18} />Löschen</button>}
+            {active && <button className="btn ghost" onClick={remove}><Trash2 size={18} />Löschen</button>}
           </div>
-        </Card>
+      </Card>
+      <div className="cols">
 
         <Card title="Bild">
           <Field label="Modus" hint={{

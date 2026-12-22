@@ -2,6 +2,7 @@ import { FolderOpen, Play, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { desktop } from '../desktop';
 import { Field, More, Seg, Toggle } from './controls';
+import { fileName } from './logic';
 import { useEngine } from './useEngine';
 
 const RES = [
@@ -75,7 +76,7 @@ export function SourcePicker({ simple }: { simple?: boolean }) {
       {inp.kind === 'file' && (
         <Field label="Videodatei" hint="Zum Testen und Einrichten ohne Kamera.">
           <div className="row" style={{ flexWrap: 'nowrap' }}>
-            <input type="text" readOnly value={inp.file ? decodeURIComponent(inp.file.split('/').pop() ?? '') : ''} placeholder="Keine Datei" />
+            <input type="text" readOnly value={fileName(inp.file)} placeholder="Keine Datei" />
             <button className="btn" disabled={!desktop} onClick={async () => { const f = await desktop?.openVideoFile(); if (f) set({ file: f }); }}><FolderOpen size={18} />Wählen</button>
           </div>
         </Field>

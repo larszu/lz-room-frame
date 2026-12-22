@@ -169,7 +169,7 @@ export class Engine {
         const v = document.createElement('video');
         v.muted = true; v.loop = true; v.playsInline = true; v.crossOrigin = 'anonymous'; v.src = inp.file;
         await v.play();
-        this.source = { width: v.videoWidth, height: v.videoHeight, fps: 0, label: decodeURIComponent(inp.file.split('/').pop() ?? ''), error: '' };
+        this.source = { width: v.videoWidth, height: v.videoHeight, fps: 0, label: decodeURIComponent(inp.file).split(/[\\/]/).pop() ?? '', error: '' };
         this.el = v;
       } else {
         if (!desktop) throw new Error('Netzwerkquellen gibt es nur in der Desktop-App');

@@ -2,7 +2,7 @@ import { FolderOpen, Send } from 'lucide-react';
 import { useState } from 'react';
 import { desktop } from '../desktop';
 import { HELP } from '../engine/commands';
-import { Card, Field, Toggle } from './controls';
+import { Card, Field, Toggle, ViewHead } from './controls';
 import { useDesktopInfo } from './Outputs';
 import { useEngine } from './useEngine';
 
@@ -23,20 +23,19 @@ export function Control() {
   };
 
   return (
-    <div className="view">
-      <h1>Steuerung</h1>
-      <p className="lead">Szenen und Modi lassen sich von Crestron, Q-SYS, Bitfocus Companion, Stream Deck oder jedem Browser im Netz abrufen.</p>
+    <div className="stack">
+      <ViewHead title="Steuerung" lead="Szenen und Modi lassen sich von Crestron, Q-SYS, Bitfocus Companion, Stream Deck oder jedem Browser im Netz abrufen." />
       <div className="cols">
         <Card title="Zugang">
           {!desktop && <div className="note warn"><p>Die Steuerung gibt es nur in der Desktop-App.</p></div>}
           <Toggle label="Steuerung aus dem Netz erlauben" hint="Aus: nur von diesem Rechner" checked={c.enabled} onChange={(v) => apply(v)} />
-          <div className="row" style={{ flexWrap: 'nowrap' }}>
+          <div className="row nowrap">
             <Field label="HTTP / WebSocket"><input type="number" min={1024} max={65535} value={http} onChange={(ev) => setHttp(Number(ev.target.value))} /></Field>
             <Field label="TCP (Crestron, Q-SYS)"><input type="number" min={1024} max={65535} value={tcp} onChange={(ev) => setTcp(Number(ev.target.value))} /></Field>
           </div>
           <div className="row"><button className="btn primary" onClick={() => apply()}>Ports übernehmen</button><span className="muted">{msg}</span></div>
           {info && (
-            <ul style={{ margin: 0, paddingInlineStart: '1.2em', display: 'grid', gap: 4 }}>
+            <ul className="addr">
               <li>Fernbedienung (Touchpanel, Tablet): <code>http://{host}:{info.httpPort}/</code></li>
               <li>Vorschau-Stream: <code>http://{host}:{info.httpPort}/preview.mjpg</code></li>
               <li>TCP: <code>{host}:{info.tcpPort || '—'}</code>, ein Befehl pro Zeile</li>
@@ -52,7 +51,7 @@ export function Control() {
           </div>
           {answer && <pre className="mono" style={{ whiteSpace: 'pre-wrap', margin: 0, padding: 'var(--space-3)', maxBlockSize: 220, overflow: 'auto' }}>{answer}</pre>}
           <table className="cmds"><tbody>
-            {HELP.map((h) => { const [cmd, ...rest] = h.split(/\s{2,}/); return <tr key={h}><td>{cmd}</td><td className="muted">{rest.join(' ')}</td></tr>; })}
+            {HELP.map((h) => { const [cmd, ...rest] = h.split(/\s{2,}/); return <tr key={h}><td>{cmd.split('|').map((part, i) => <span key={i}>{i > 0 && <>|<wbr /></>}{part}</span>)}</td><td className="muted">{rest.join(' ')}</td></tr>; })}
           </tbody></table>
         </Card>
 
