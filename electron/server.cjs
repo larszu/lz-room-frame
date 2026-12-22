@@ -2,6 +2,7 @@
 //  HTTP  :http  GET /            web remote (touch panels, browsers)
 //               GET /api/status  POST|GET /api/command (text, or ?c=…)  GET /api/scenes
 //               GET /preview.mjpg  /preview.jpg   output preview (small)
+//               GET /favicon.svg  /favicon.ico  /apple-touch-icon.png   icons of the remote
 //               WS  /control     command lines in, answers and events out
 //               WS  /frames      the renderer's frames (local, with token)
 //               GET /net.mjpg    network input for the renderer (local)
@@ -15,6 +16,14 @@ const { WebSocketServer } = require('ws');
 const { writePart } = require('./sinks.cjs');
 
 const isLocal = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+
+// Icons of the remote page (larszu/lz-icons). They come from public/, Vite copies that folder
+// into dist/ and the package ships dist/ – so there is no second copy next to remote.html.
+const ICONS = {
+  '/favicon.svg': 'image/svg+xml',
+  '/favicon.ico': 'image/vnd.microsoft.icon',
+  '/apple-touch-icon.png': 'image/png',
+};
 
 class ControlServer {
   /**
@@ -144,6 +153,11 @@ class ControlServer {
     try {
       if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type' }); return res.end(); }
       if (u.pathname === '/' || u.pathname === '/remote') return send(200, 'text/html; charset=utf-8', fs.readFileSync(path.join(__dirname, 'remote.html')));
+      if (ICONS[u.pathname]) {
+        const file = path.join(__dirname, '..', 'dist', u.pathname.slice(1));
+        if (!fs.existsSync(file)) return send(404, 'text/plain', 'not found');
+        return send(200, ICONS[u.pathname], fs.readFileSync(file));
+      }
       if (u.pathname === '/api/status') return send(200, 'application/json', await this.o.exec('status'));
       if (u.pathname === '/api/scenes') {
         const lines = (await this.o.exec('scenes')).split('\n').filter(Boolean).map((l) => { const [n, id, ...name] = l.split(' '); return { number: Number(n), id, name: name.join(' ') }; });

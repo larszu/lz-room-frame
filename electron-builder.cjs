@@ -37,6 +37,8 @@ module.exports = {
   productName: 'LZ Room Frame',
   copyright: `Copyright © ${new Date().getFullYear()} Lars Zumpe`,
   directories: { output: 'release', buildResources: 'build' },
+  // App icon from larszu/lz-icons; named per platform so a rename does not fall out silently.
+  icon: 'build/icon.png',
   files: ['dist/**/*', 'electron/**/*', 'helpers/bin/**/*', '!helpers/bin/*.{obj,lib,exp}', 'package.json'],
   extraMetadata: { type: 'commonjs', main: 'electron/main.cjs' },
   // helpers and ffmpeg must be real files outside the archive to be started
@@ -46,6 +48,7 @@ module.exports = {
   afterPack,
   mac: {
     extraResources: resources('mac'),
+    icon: 'build/icon.icns',
     category: 'public.app-category.video',
     target: [{ target: 'dmg' }, { target: 'zip' }],
     // without a certificate sign ad-hoc; an unsealed bundle is reported as damaged
@@ -57,9 +60,9 @@ module.exports = {
       NSLocalNetworkUsageDescription: 'Steuerung durch Crestron, Q-SYS und NDI im lokalen Netz.',
     },
   },
-  win: { target: [{ target: 'nsis', arch: ['x64'] }], extraResources: resources('win') },
+  win: { target: [{ target: 'nsis', arch: ['x64'] }], extraResources: resources('win'), icon: 'build/icon.ico' },
   nsis: { license: 'vendor/legal/LICENSE.txt', oneClick: false, allowToChangeInstallationDirectory: true, perMachine: false },
-  linux: { extraResources: resources('linux'), target: [{ target: 'AppImage' }, { target: 'deb' }], category: 'AudioVideo', maintainer: 'Lars Zumpe' },
+  linux: { extraResources: resources('linux'), target: [{ target: 'AppImage' }, { target: 'deb' }], category: 'AudioVideo', maintainer: 'Lars Zumpe', icon: 'build/icon.png' },
   // the virtual camera; the app loads it with one click (pkexec)
   deb: { recommends: ['v4l2loopback-dkms'] },
   publish: [{ provider: 'github', owner: 'larszu', repo: 'lz-room-frame', releaseType: 'draft' }],
