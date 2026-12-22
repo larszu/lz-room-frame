@@ -25,7 +25,7 @@
     "@mediapipe/tasks-vision": "^1.1.1",
     "atem-connection": "^3.10.3",
     "onnxruntime-web": "^1.23.0",
-    "ws": "^8.22.0"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@fontsource-variable/public-sans": "^5.3.0",
