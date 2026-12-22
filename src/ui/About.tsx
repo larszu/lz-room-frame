@@ -2,7 +2,7 @@
 // app (<resources>/legal, scripts/notices.mjs); in a browser the links go to GitHub.
 import { ExternalLink, FolderOpen } from 'lucide-react';
 import { desktop } from '../desktop';
-import { Card } from './controls';
+import { Card, ViewHead } from './controls';
 import { useDesktopInfo } from './Outputs';
 
 const REPO = 'https://github.com/larszu/lz-room-frame';
@@ -26,8 +26,7 @@ export function About() {
 
   return (
     <div className="view narrow">
-      <h1>Info</h1>
-      <p className="lead">LZ Room Frame{info ? ` ${info.version}` : ''} · © 2026 Lars Zumpe, Lars Zumpe Medienproduktion</p>
+      <ViewHead title="Info" lead={`LZ Room Frame${info ? ` ${info.version}` : ''} · © 2026 Lars Zumpe, Lars Zumpe Medienproduktion`} />
 
       <Card title="Lizenz">
         <p style={{ margin: 0 }}>Proprietär und kostenlos nutzbar, auch geschäftlich. Der Quellcode ist öffentlich zum Lesen, Prüfen und Melden von Fehlern, aber nicht Open Source.</p>

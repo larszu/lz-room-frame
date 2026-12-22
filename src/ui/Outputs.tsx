@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { desktop, type Display, type DesktopInfo } from '../desktop';
 import { OUTPUT_PRESETS } from '../engine/settings';
-import { Card, Field, SinkState, Slider, Toggle } from './controls';
+import { Card, Field, SinkState, Slider, Toggle, ViewHead } from './controls';
 import { useEngine } from './useEngine';
 import { AtemCard } from './Tracking';
 import { VirtualCamera } from './VirtualCamera';
@@ -24,9 +24,8 @@ export function Outputs() {
   const platform = info?.platform ?? (navigator.userAgent.includes('Mac') ? 'darwin' : navigator.userAgent.includes('Windows') ? 'win32' : 'linux');
 
   return (
-    <div className="view">
-      <h1>Ausgänge</h1>
-      <p className="lead">Das fertige Bild geht gleichzeitig an alle eingeschalteten Ausgänge.</p>
+    <div className="stack">
+      <ViewHead title="Ausgänge" lead="Das fertige Bild geht gleichzeitig an alle eingeschalteten Ausgänge." />
       <div className="cols">
         <Card title="Format">
           <Field label="Auflösung" hint="Frei wählbar – die Kacheln passen sich jedem Seitenverhältnis an.">
@@ -45,7 +44,7 @@ export function Outputs() {
           </Field>
           <Slider label="Abstand zwischen Kacheln" value={o.gap} min={0} max={24} step={1} format={(v) => `${v} px`} onChange={(v) => set((x) => { x.gap = v; })} />
           <Slider label="Ecken" value={o.radius} min={0} max={32} step={1} format={(v) => `${v} px`} onChange={(v) => set((x) => { x.radius = v; })} />
-          <div className="row">
+          <div className="row colors">
             <Field label="Hintergrund"><input type="color" value={o.background} onChange={(ev) => set((x) => { x.background = ev.target.value; })} /></Field>
             <Field label="Sprecher-Rahmen"><input type="color" value={o.highlight} onChange={(ev) => set((x) => { x.highlight = ev.target.value; })} /></Field>
           </div>

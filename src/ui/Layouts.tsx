@@ -2,15 +2,21 @@ import { Copy, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { autoLayout, cloneLayout, LAYOUT_TEMPLATES, snap, STYLE_LABEL } from '../engine/layouts';
 import type { Layout, LayoutStyle, Tile, TileRole } from '../engine/types';
-import { Card, Field, Seg } from './controls';
+import { Card, Field, More, Seg, toast, ViewHead } from './controls';
 import { useEngine } from './useEngine';
 
 const ROLE: Record<TileRole, string> = { person: 'Person', main: 'Hauptperson', speaker: 'Sprecher', overview: 'Übersicht', group: 'Gruppe' };
 
+/** A layout drawn small: tiles coloured by what they show. */
+export function LayoutThumbArt({ l }: { l: Layout }) {
+  return <span className="lay" aria-hidden>{l.tiles.map((t, i) => <i key={i} className={t.role} style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%`, width: `${t.w * 100}%`, height: `${t.h * 100}%` }} />)}</span>;
+}
+
 export function LayoutThumb({ l, pressed, onClick, caption }: { l: Layout; pressed?: boolean; onClick?: () => void; caption: string }) {
+  if (!onClick) return <figure className="thumb"><LayoutThumbArt l={l} /><figcaption>{caption}</figcaption></figure>;
   return (
     <button className="thumb" aria-pressed={pressed} onClick={onClick} type="button">
-      <span className="lay">{l.tiles.map((t, i) => <i key={i} className={t.role} style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%`, width: `${t.w * 100}%`, height: `${t.h * 100}%` }} />)}</span>
+      <LayoutThumbArt l={l} />
       {caption}
     </button>
   );
@@ -80,9 +86,8 @@ export function Layouts() {
   const save = (l: Layout) => e.update((st) => { st.layouts = st.layouts.map((x) => (x.id === l.id ? l : x)); });
 
   return (
-    <div className="view">
-      <h1>Layouts</h1>
-      <p className="lead">Das Raster ergibt sich aus der Zahl der Personen. Für einzelne Personenzahlen lässt sich ein eigenes Layout festlegen.</p>
+    <div className="stack">
+      <ViewHead title="Layouts" lead="Das Raster ergibt sich aus der Zahl der Personen. Für einzelne Personenzahlen lässt sich ein eigenes Layout festlegen." />
       <Card title="Automatische Raster" action={
         <button className="btn primary" disabled={s.framing.style === style && s.framing.mode === 'people'} onClick={() => e.setFraming({ style, mode: 'people' })}>Dieses Raster verwenden</button>
       }>
@@ -93,8 +98,10 @@ export function Layouts() {
       </Card>
       <div className="cols">
         <Card title="Eigene Layouts">
-          <div className="row"><span className="muted">Neu aus Vorlage:</span>{LAYOUT_TEMPLATES.map((t) => <button key={t.id} className="btn" onClick={() => add(t)}><Plus size={16} />{t.name}</button>)}</div>
-          {!s.layouts.length && <p className="muted" style={{ margin: 0 }}>Noch keine eigenen Layouts. Eine Vorlage wählen und anpassen.</p>}
+          <More label="Neu aus Vorlage" open={!s.layouts.length}>
+            <div className="thumbs">{LAYOUT_TEMPLATES.map((t) => <LayoutThumb key={t.id} l={t} caption={t.name} onClick={() => add(t)} />)}</div>
+          </More>
+          {!s.layouts.length && <p className="empty-inline">Noch keine eigenen Layouts. Unter „Neu aus Vorlage“ eine wählen und anpassen.</p>}
           <div className="thumbs">
             {s.layouts.map((l) => <LayoutThumb key={l.id} l={l} caption={l.name} pressed={l.id === editId} onClick={() => setEditId(l.id)} />)}
           </div>
@@ -104,8 +111,10 @@ export function Layouts() {
                 <input type="text" value={edit.name} aria-label="Name des Layouts" onChange={(ev) => save({ ...edit, name: ev.target.value })} />
                 <button className="btn icon" title="Duplizieren" aria-label="Duplizieren" onClick={() => add(edit)}><Copy size={18} /></button>
                 <button className="btn icon" title="Löschen" aria-label="Layout löschen" onClick={() => {
+                  const before = { layouts: s.layouts.map((l) => cloneLayout(l, l.id, l.name)), byCount: { ...s.layoutByCount } };
                   e.update((st) => { st.layouts = st.layouts.filter((x) => x.id !== edit.id); for (const k of Object.keys(st.layoutByCount)) if (st.layoutByCount[k] === edit.id) delete st.layoutByCount[k]; });
                   setEditId(null);
+                  toast(`„${edit.name}“ gelöscht`, () => { e.update((st) => { st.layouts = before.layouts; st.layoutByCount = before.byCount; }); setEditId(edit.id); });
                 }}><Trash2 size={18} /></button>
               </div>
               <Editor layout={edit} onChange={save} aspect={aspect} />

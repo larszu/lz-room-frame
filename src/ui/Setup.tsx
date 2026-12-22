@@ -6,7 +6,8 @@ import { desktop, type Display } from '../desktop';
 import { SHOT_LABEL } from '../engine/framing';
 import { OUTPUT_PRESETS } from '../engine/settings';
 import type { Shot, Speed } from '../engine/types';
-import { Field, More, Seg, SinkState, Toggle } from './controls';
+import { Field, More, Seg, SinkState, Toggle, ViewHead } from './controls';
+import { Monitor } from './Monitor';
 import { RoomCard } from './Framing';
 import { useDesktopInfo } from './Outputs';
 import { SourcePicker } from './SourcePicker';
@@ -34,11 +35,16 @@ export function Setup({ go }: { go: (v: string) => void }) {
   const setOut = (fn: (x: typeof o) => void) => e.update((st) => fn(st.output));
   const anyOut = o.window.enabled || o.ndi.enabled || o.stream.enabled || o.v4l2.enabled;
   const shots: Shot[] = ['close', 'mcu', 'medium', 'wide'];
+  const done = (e.source.width ? 2 : 0) + (anyOut ? 1 : 0);
 
   return (
-    <div className="view narrow">
-      <h1>Einrichten</h1>
-      <p className="lead">Einmal pro Raum. Danach reicht die Ansicht Live.</p>
+    <div className="view setup">
+      <ViewHead title="Einrichten" lead="Einmal pro Raum. Danach reicht die Ansicht Live.">
+        <span className="muted num">{done} von 3 erledigt</span>
+      </ViewHead>
+      <div className="progress" role="progressbar" aria-label="Einrichtung" aria-valuemin={0} aria-valuemax={3} aria-valuenow={done}><i style={{ inlineSize: `${(done / 3) * 100}%` }} /></div>
+      <div className="with-monitor">
+      <div className="stack">
 
       <Step n={1} title="Kamera" done={!!e.source.width}>
         <SourcePicker simple />
@@ -52,7 +58,7 @@ export function Setup({ go }: { go: (v: string) => void }) {
           <Seg label="Geschwindigkeit" value={f.speed} onChange={(v: Speed) => e.setFraming({ speed: v })} options={[{ value: 'slow', label: 'Ruhig' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Schnell' }]} />
         </Field>
         <Toggle label="Namen einblenden" checked={f.showLabels} onChange={(v) => e.setFraming({ showLabels: v })} />
-        <p className="muted" style={{ margin: 0 }}>Gilt für die gerade gewählte Szene. Szenen bearbeiten, Kopfluft, Übergänge: <button className="btn ghost link" onClick={() => go('pro')}>Profi</button></p>
+        <p className="muted" style={{ margin: 0 }}>Gilt für die gerade gewählte Szene. Szenen bearbeiten, Kopfluft, Übergänge: <button className="btn ghost link" onClick={() => { try { localStorage.setItem('lzrf.pro', 'framing'); } catch { /* ignore */ } go('pro'); }}>Profi → Szenen</button></p>
       </Step>
 
       <Step n={3} title="Ausgabe" done={anyOut}>
@@ -91,6 +97,9 @@ export function Setup({ go }: { go: (v: string) => void }) {
 
       <div className="row end">
         <button className="btn primary" onClick={() => go('live')}>Fertig – zu Live</button>
+      </div>
+      </div>
+      <Monitor />
       </div>
     </div>
   );

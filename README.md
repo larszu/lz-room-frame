@@ -33,7 +33,7 @@
 
 
 - **Any input, any resolution:** USB/UVC cameras, HDMI and SDI capture cards, IP and PTZ cameras over RTSP/SRT/RTMP, video files. The app asks for the most the device offers; output size is free (16:9, 9:16, square, 4K …).
-- **Three areas:** *Live* (picture, scenes, camera off, hold), *Set up* (camera, picture, output, room in four steps, rare options folded away) and *Pro* (scenes in detail, layouts, all outputs, control).
+- **Three areas:** *Live* (picture, scenes, camera off, hold), *Set up* (camera, picture, output, room in four steps, rare options folded away) and *Pro* (scenes in detail, layouts, all outputs, control). Set up, scenes and layouts keep the finished picture beside the settings; the header always shows where the picture goes. Keys: `1`–`9` scenes, `K` camera off, `H` hold, `?` overview. A deleted scene or layout comes back with *Undo*.
 - **Framing like AI PTZ cameras:** modes *overview, group, tiles, speaker, presenter*; shot sizes from close-up to wide; headroom, group margin, dead band, speed, transition (smooth, fade, cut), hold time and a sharpness guard that never enlarges the camera picture beyond a set factor.
 - **Layouts that follow the head count:** grid, grid with centre overview (as in the "7 tiles with centre view"), speaker large with strip, overview with strip. Custom layouts can be drawn on a 12 × 12 grid and assigned to a head count or fixed per scene, e.g. *group large + close-up as picture-in-picture*.
 - **Room:** room boundary, exclusion zones (glass walls, doors, screens) and a minimum head size.
@@ -70,7 +70,8 @@ HTTP: `GET /api/command?c=scene%201`, `POST /api/command`, `GET /api/status`, `G
 ```sh
 npm install
 npm run dev          # Vite on 4196 + Electron
-npm test             # unit tests (tracker, framing, layouts, director, commands, PTZ, ATEM)
+npm test             # unit tests (tracker, framing, layouts, director, commands, PTZ, ATEM, UI logic)
+node scripts/ui-shots.mjs out/ [video]   # screenshots of every view, light/dark, three window sizes (needs playwright-core)
 npm run dist:mac     # or dist:win / dist:linux – builds the NDI helper and the installer
 ```
 
