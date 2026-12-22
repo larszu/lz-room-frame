@@ -15,12 +15,15 @@ const resources = (os) => [
   { from: 'vendor/legal', to: 'legal' },
 ];
 
-// Electron's own licence texts: on macOS they sit next to the .app in the extracted zip and are
-// not part of the bundle, so they go into legal/ before the resources are copied.
+// Electron's own licence texts go into legal/ before the resources are copied. On macOS they sit
+// next to the .app in the extracted zip; electron-builder 26.18 moves them into its Resources first.
 function afterExtract(ctx) {
+  const orte = [ctx.appOutDir, path.join(ctx.appOutDir, 'Electron.app', 'Contents', 'Resources')];
   for (const [from, to] of [['LICENSE', 'LICENSE.electron.txt'], ['LICENSE.electron.txt', 'LICENSE.electron.txt'], ['LICENSES.chromium.html', 'LICENSES.chromium.html']]) {
-    const f = path.join(ctx.appOutDir, from);
-    if (existsSync(f)) copyFileSync(f, path.join(__dirname, 'vendor', 'legal', to));
+    for (const ort of orte) {
+      const f = path.join(ort, from);
+      if (existsSync(f)) copyFileSync(f, path.join(__dirname, 'vendor', 'legal', to));
+    }
   }
 }
 
