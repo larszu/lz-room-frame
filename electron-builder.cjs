@@ -1,7 +1,7 @@
 // electron-builder config. Signing turns on automatically when CSC_LINK + CSC_KEY_PASSWORD
 // are set; without them the build is unsigned. The packaged package.json must not say
 // `type: module` (the CommonJS entry would not load) – extraMetadata sets commonjs.
-const signed = Boolean(process.env.CSC_LINK);
+const { anwenden } = require('./scripts/signierung.cjs');
 const { copyFileSync, existsSync } = require('node:fs');
 const path = require('node:path');
 
@@ -32,7 +32,7 @@ function afterPack(ctx) {
   }
 }
 
-module.exports = {
+const basis = {
   appId: 'de.zumpelars.lzroomframe',
   productName: 'LZ Room Frame',
   copyright: `Copyright © ${new Date().getFullYear()} Lars Zumpe`,
@@ -48,9 +48,10 @@ module.exports = {
     extraResources: resources('mac'),
     category: 'public.app-category.video',
     target: [{ target: 'dmg' }, { target: 'zip' }],
-    // without a certificate sign ad-hoc; an unsealed bundle is reported as damaged
-    identity: signed ? undefined : '-',
-    hardenedRuntime: signed,
+    // Ohne Zertifikat kein Hardened Runtime: anwenden() signiert dann nur ad hoc,
+    // und ad hoc + Hardened Runtime ohne Entitlements startet die App nicht sauber.
+    // Mit Developer-ID-Secrets setzt anwenden() hardenedRuntime samt Entitlements.
+    hardenedRuntime: false,
     extendInfo: {
       NSCameraUsageDescription: 'LZ Room Frame rahmt die Personen im Kamerabild.',
       NSMicrophoneUsageDescription: 'Das Raummikrofon hilft zu erkennen, wer spricht.',
@@ -64,3 +65,8 @@ module.exports = {
   deb: { recommends: ['v4l2loopback-dkms'] },
   publish: [{ provider: 'github', owner: 'larszu', repo: 'lz-room-frame', releaseType: 'draft' }],
 };
+
+// Signierung aus lz-lizenz/docs/signierung.md: ohne Zertifikat ad hoc (ein nicht
+// versiegeltes Bundle gilt auf Apple Silicon als beschaedigt), mit Developer-ID-Secrets
+// Hardened Runtime, Entitlements und Notarisierung.
+module.exports = anwenden(basis, { entitlements: 'build/entitlements.mac.plist' });
