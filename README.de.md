@@ -7,6 +7,8 @@
 
 <h1 align="center">LZ Room Frame</h1>
 
+[Produktseite](https://room-frame.zumpelars.de/) · [Downloads](https://room-frame.zumpelars.de/#download) · Kostenlos.
+
 <p align="center">
   <b>Multi-Personen-Framing für Meetingräume – macOS, Windows und Linux.</b><br />
   Jede Kamera rein, jede Person in eine eigene Kachel, raus an Zoom, Teams, NDI, einen Stream oder einen ATEM.
